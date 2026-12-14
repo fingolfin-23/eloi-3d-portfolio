@@ -1,14 +1,10 @@
 import { motion } from 'framer-motion'
-
 import { SOCIAL_ICONS } from './SocialIcons'
 import { FOCUS_POINTS } from '../data/focusPoints'
-
-
 
 // 履历数据（双语）。英文为译稿，可按需润色。
 interface ResumeGroup {
   heading?: string
-  logo?: string
   logoImg?: string
   sub?: string
   link?: string

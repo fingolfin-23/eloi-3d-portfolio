@@ -1,32 +1,35 @@
 # Eloi — Interactive 3D Portfolio
 
-A personal interactive 3D developer portfolio featuring my education, academic achievements, technical skills, certifications and software development projects.
+An interactive personal portfolio featuring a customized 3D character, scroll-driven camera animations, résumé timeline and project gallery.
+
+## Live Website
+
+https://fingolfin-23.github.io/eloi-3d-portfolio/
 
 ## Features
 
-- Personalized 3D cartoon avatar
-- Custom career stickers
+- Personalized 3D character
+- Five custom career stickers
 - Scroll-driven camera animations
-- Interactive project gallery
-- Responsive desktop and mobile design
-- Contact and social media links
+- Interactive résumé timeline
+- Project gallery
+- Responsive desktop and mobile layout
 
-## Technologies Used
+## Tech Stack
 
 - React
 - TypeScript
 - Three.js
 - React Three Fiber
-- Framer Motion
 - Vite
 - Blender
-- Git and GitHub
+- Tripo AI
 
 ## Run Locally
 
 ```bash
 cd web
-npm install
+npm ci
 npm run dev
 ```
 
@@ -34,17 +37,18 @@ npm run dev
 
 ```bash
 npm run build
-npm run preview
 ```
 
-## Acknowledgements
+## Credits
 
-This portfolio is adapted from [Sen Zheng's 3D Résumé](https://github.com/dayinji/sen-3d-resume).
+- Original portfolio framework: [Sen Zheng (SEN)](https://github.com/dayinji/sen-3d-resume)
+- Learning guide: NextWork
+- Character generation: Tripo AI
+- Character refinement: Blender and OpenAI Codex
+- Personalization and development: Eloi Dal Khan Khual
 
-The personalized 3D character, career stickers and camera animations were prepared using [NextWork's 3D Portfolio Tools](https://github.com/nextwork-projects/3d-portfolio-tools).
+## License
 
 The original source code is licensed under the MIT License. See LICENSE and NOTICE for details.
 
-## Author
-
-Eloi Khan — Diploma in Computer Science student at INTI International College Subang.
+Personal content and third-party assets are subject to their respective rights and licenses.

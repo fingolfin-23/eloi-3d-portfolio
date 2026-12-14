@@ -5,8 +5,8 @@ import * as THREE from 'three'
 import Scene from './scene/Scene'
 import NoiseOverlay from './ui/NoiseOverlay'
 import Resume from './ui/Resume'
-import Works from './ui/Works'
 import Contact from './ui/Contact'
+import Works from './ui/Works'
 import LoadingScreen from './ui/LoadingScreen'
 import { useStore } from './store'
 
@@ -22,7 +22,6 @@ function Backdrop() {
 }
 
 type Lang = 'en' | 'zh'
-
 
 const INTRO = {
   title: 'About Eloi',
@@ -40,36 +39,26 @@ const COPY = {
 function Hero({ lang, cueOpacity }: { lang: Lang; cueOpacity: MotionValue<number> }) {
   const { title, paragraphs } = COPY[lang]
   const aboutRef = useRef(null)
-  // 触发起点提前：about 顶部位于视口 60% 处即开始（offset[0] 进度 0），到达顶部为进度 1
   const { scrollYProgress } = useScroll({
     target: aboutRef,
-    offset: ['start 0.6', 'start start'],
+    offset: ['end 0.55', 'end 0.15'],
   })
-  // 透明度在 about 顶部升到约 30vh 时归 0：起点 60%→进度 p 时顶部在 0.6×(1−p)，
-  // 令 =0.3 解得 p=0.5，故 opacity 区间 [0, 0.5]
-  const blur = useTransform(scrollYProgress, [0, 0.5], ['blur(0px)', 'blur(3px)'])
-  const opacity = useTransform(scrollYProgress, [0.2, 0.8], [1, 0])
-  // 视差：标题上升更快、字距随滚动拉开；正文上升慢一点
-  const titleY = useTransform(scrollYProgress, [0, 1], [0, -96])
-  const bodyY = useTransform(scrollYProgress, [0, 1], [0, -52])
-  const titleSpacing = useTransform(scrollYProgress, [0, 1], ['0.01em', '0.42em'])
+  const opacity = useTransform(scrollYProgress, [0, 1], [1, 0])
   return (
     <section className="hero">
       <motion.div
         className="about"
         lang={lang}
         ref={aboutRef}
-        style={{ filter: blur, opacity }}
+        style={{ opacity }}
       >
         {/* 入场动画放内层，避免其 fill 锁住 opacity 覆盖外层滚动 opacity */}
         <div className="about-intro">
-          <motion.h1 className="about-title" style={{ y: titleY, letterSpacing: titleSpacing }}>
-            {title}
-          </motion.h1>
+          <h1 className="about-title">{title}</h1>
           {paragraphs.map((p, i) => (
-            <motion.p key={i} className="about-body" style={{ y: bodyY }}>
+            <p key={i} className="about-body">
               {p}
-            </motion.p>
+            </p>
           ))}
         </div>
       </motion.div>
@@ -169,17 +158,12 @@ export default function App() {
         <span className="hero-mark tr">+</span>
         <span className="hero-mark bl">+</span>
         <span className="hero-mark br">+</span>
-
         <div className="hero-meta hm-tl">
           <span className="hm-name">Eloi Dal Khan Khual</span>
           <span>Computer Science Student</span>
         </div>
         <div className="hero-meta hm-tr">Portfolio — 2026</div>
         <div className="hero-meta hm-bl">Code · AI · Automation</div>
-        <div className="hero-meta hm-right">Based in Malaysia</div>
-
-        <div className="hero-meta hm-tr">Portfolio — 2026</div>
-        <div className="hero-meta hm-bl">Code · Art · Play</div>
         <div className="hero-meta hm-right">Based in Malaysia</div>
       </motion.div>
 

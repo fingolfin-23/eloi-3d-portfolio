@@ -68,16 +68,17 @@ function GradientBackground() {
 // 所有光源（HDRI 环境 + 半球 + 主/补方向光）
 function Lights() {
   const c = {
-    envIntensity: 0.65,
-    hemiIntensity: 1.0,
+    envIntensity: 0.40,
+    hemiIntensity: 0.96,
     hemiSky: '#ffffff',
-    hemiGround: '#606060',
-    keyIntensity: 1.5,
+    hemiGround: '#686c70',
+    // A lateral key defines the bridge and tip, with softer fill under the nose.
+    keyIntensity: 1.55,
     keyColor: '#ffffff',
-    keyPos: [5, 8, 5] as [number, number, number],
-    fillIntensity: 1.4,
-    fillColor: '#e5edff',
-    fillPos: [-5, 4, -4] as [number, number, number],
+    keyPos: [6, 5, 6] as [number, number, number],
+    fillIntensity: 0.62,
+    fillColor: '#e1ebff',
+    fillPos: [-5, 3, 4] as [number, number, number],
   }
 
   return (
@@ -131,6 +132,8 @@ function Man2({
     parallaxEase: 0.1,
     mobilePullback: 1.2,
     mobileTimelineShift: 0.12,
+    mobileWidePullback: 0.43,
+    mobileWorksShift: 0.54,
   }
 
   const eye = {
@@ -158,8 +161,22 @@ function Man2({
     let focusNode: any = null
     clone.traverse((o: any) => {
       if (o.isMesh) {
-        o.castShadow = true
-        o.receiveShadow = true
+        const isSticker = /^sticker\d+$/.test(o.name)
+
+        o.castShadow = !isSticker
+        o.receiveShadow = !isSticker
+        // Keep the cached GLB materials intact. The first two decals face the key light.
+        if (/^sticker\d+$/.test(o.name) && o.material instanceof THREE.MeshStandardMaterial) {
+          const paper = o.material.clone()
+          paper.transparent = true
+          paper.alphaTest = 0.05
+          paper.depthWrite = false
+          paper.roughness = 0.9
+          paper.envMapIntensity = 0.35
+          if (paper instanceof THREE.MeshPhysicalMaterial) paper.specularIntensity = 0.08
+          if (o.name === 'sticker0' || o.name === 'sticker1') paper.color.multiplyScalar(0.85)
+          o.material = paper
+        }
       }
       if (o.isCamera) glbCam = o
       // 首页锚点：兼容旧名 focus-start 与 intro3d 统一命名 focus-0
@@ -297,7 +314,7 @@ function Man2({
     const a = 1 - Math.pow(cam.damping, dt)
 
     // 1) 由履历锚点（文档坐标）算连续索引 s：
-    //    顶部 s≈-1，sysu 居中 s=0，hotsar=1 … zooop=4
+    //    顶部 s≈-1，首个焦点居中 s=0，最后一个 s=M-1
     if (!anchorEls.current) {
       anchorEls.current = POINTS.map((n) => document.querySelector(`[data-point="${n}"]`))
     }
@@ -452,6 +469,12 @@ function Man2({
           camera.translateX(-dist * cam.mobileTimelineShift * tlWeight)
         }
       }
+      if (isMobile.current) {
+        const hero = 1 - THREE.MathUtils.smoothstep(frame, 0, FRAMES_PER_NODE)
+        const works = THREE.MathUtils.smoothstep(frame, RESUME_FRAMES, RESUME_FRAMES + WORKS_ENTRANCE)
+        camera.translateX(-scale * cam.mobileWorksShift * works)
+        camera.translateZ(scale * cam.mobileWidePullback * (hero + works))
+      }
       if (camera.fov !== glbCam.fov) {
         camera.fov = glbCam.fov
         camera.updateProjectionMatrix()
@@ -516,13 +539,13 @@ function Post2({
   dofRangeRef: MutableRefObject<number>
 }) {
   const post = {
-    bloomIntensity: 0.15,
-    bloomThreshold: 0.95,
+    bloomIntensity: 0.14,
+    bloomThreshold: 0.98,
     dof: true,
-    startBokeh: 7.4,
-    startRange: 2.0,
-    focusBokeh: 5.0,
-    focusRange: 0.35,
+    startBokeh: 3.0,
+    startRange: 2.5,
+    focusBokeh: 4.0,
+    focusRange: 0.5,
     startBlendFrame: 48,
     endBlendFrame: RESUME_FRAMES - 50, // 末节点附近回到"起始帧"景深档（原 250−50=200）
   }
